@@ -158,6 +158,39 @@ function renderIcon(size, options = {}) {
   return encodePng(size, size, pixels);
 }
 
+function encodeIco(images) {
+  const count = images.length;
+  const header = Buffer.alloc(6);
+  header.writeUInt16LE(0, 0);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(count, 4);
+  const entries = [];
+  let offset = 6 + count * 16;
+  for (const image of images) {
+    const entry = Buffer.alloc(16);
+    entry[0] = image.size >= 256 ? 0 : image.size;
+    entry[1] = image.size >= 256 ? 0 : image.size;
+    entry[2] = 0;
+    entry[3] = 0;
+    entry.writeUInt16LE(1, 4);
+    entry.writeUInt16LE(32, 6);
+    entry.writeUInt32LE(image.png.length, 8);
+    entry.writeUInt32LE(offset, 12);
+    entries.push(entry);
+    offset += image.png.length;
+  }
+  return Buffer.concat([header, ...entries, ...images.map((image) => image.png)]);
+}
+
+function writeIco(file) {
+  const sizes = [16, 32, 48, 64, 128, 256];
+  const images = sizes.map((size) => ({ size, png: renderIcon(size) }));
+  const full = path.join(root, file);
+  fs.mkdirSync(path.dirname(full), { recursive: true });
+  fs.writeFileSync(full, encodeIco(images));
+  console.log(`  ${file} (${sizes.join(', ')}px)`);
+}
+
 const root = path.resolve(import.meta.dirname, '..');
 
 function write(file, size, options) {
@@ -172,6 +205,7 @@ write('web/public/icons/icon-192.png', 192);
 write('web/public/icons/icon-512.png', 512);
 write('web/public/icons/icon-maskable-512.png', 512, { rounded: false, checkScale: 0.82 });
 write('desktop/assets/icon.png', 256);
+writeIco('desktop/assets/icon.ico');
 write('desktop/assets/tray.png', 32, { rounded: true });
 write('android/app/src/main/res/drawable-nodpi/ic_launcher.png', 192);
 write('android/app/src/main/res/drawable-nodpi/ic_notify.png', 48, {

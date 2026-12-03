@@ -27,8 +27,6 @@ contextBridge.exposeInMainWorld('desktop', {
   endWindowDrag: () => ipcRenderer.send('window:drag-end'),
   setWidgetCollapsed: (collapsed) => ipcRenderer.send('widget:collapsed', collapsed),
   closeWidget: () => ipcRenderer.send('widget:close'),
-  getAutoStart: () => ipcRenderer.invoke('autostart:get'),
-  setAutoStart: (flag) => ipcRenderer.invoke('autostart:set', flag),
   onOpenTask: (handler) => {
     openTaskHandler = handler;
     if (pendingOpenTask) {

@@ -20,15 +20,11 @@ export default function Settings({ onClose }: Props) {
   const [pushBusy, setPushBusy] = useState(false);
   const [widgetVisible, setWidgetVisible] = useState(true);
   const [widgetTop, setWidgetTop] = useState(true);
-  const [autoStart, setAutoStart] = useState(false);
   const electron = isElectron();
   const android = isAndroidApp();
 
   useEffect(() => {
     void pushDiagnostics().then(setPushNote);
-    if (electron) {
-      void window.desktop?.getAutoStart().then(setAutoStart);
-    }
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
     };
@@ -58,11 +54,6 @@ export default function Settings({ onClose }: Props) {
     } finally {
       setPushBusy(false);
     }
-  }
-
-  async function toggleAutoStart(next: boolean) {
-    const result = await window.desktop?.setAutoStart(next);
-    setAutoStart(result ?? next);
   }
 
   function toggleWidget(next: boolean) {
@@ -183,16 +174,6 @@ export default function Settings({ onClose }: Props) {
               </div>
               <label className="switch">
                 <input type="checkbox" checked={widgetTop} onChange={(event) => toggleWidgetTop(event.target.checked)} />
-                <span />
-              </label>
-            </div>
-            <div className="setting-row">
-              <div>
-                <strong>开机自启</strong>
-                <span>登录 Windows 后自动运行事务待办</span>
-              </div>
-              <label className="switch">
-                <input type="checkbox" checked={autoStart} onChange={(event) => void toggleAutoStart(event.target.checked)} />
                 <span />
               </label>
             </div>

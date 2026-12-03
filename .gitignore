@@ -22,3 +22,4 @@ android/signing.properties
 *.jks
 *.keystore
 desktop/out/
+desktop/release/

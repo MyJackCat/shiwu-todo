@@ -12,8 +12,6 @@ interface DesktopBridge {
   endWindowDrag(): void;
   setWidgetCollapsed(collapsed: boolean): void;
   closeWidget(): void;
-  getAutoStart(): Promise<boolean>;
-  setAutoStart(flag: boolean): Promise<boolean>;
   onOpenTask(handler: (taskId: string) => void): () => void;
   onNewTask(handler: (kind: 'task' | 'reminder') => void): () => void;
   onReminderComplete(handler: (taskId: string) => void): () => void;

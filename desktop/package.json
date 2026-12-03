@@ -2,11 +2,57 @@
   "name": "@shiwu/desktop",
   "version": "1.0.0",
   "private": true,
+  "description": "事务待办 Windows 桌面端",
+  "author": "MyJackCat",
   "main": "main.cjs",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "pack": "electron-builder --win dir",
+    "dist": "electron-builder --win nsis"
   },
   "devDependencies": {
-    "electron": "^33.2.0"
+    "electron": "33.4.11",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.shiwu.todo",
+    "productName": "事务待办",
+    "artifactName": "shiwu-todo-${version}-${arch}.${ext}",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "reminder-preload.cjs",
+      "reminder.html",
+      "assets/**"
+    ],
+    "extraResources": [
+      {
+        "from": "../web/dist",
+        "to": "web"
+      }
+    ],
+    "electronDist": "../node_modules/electron/dist",
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "事务待办"
+    }
   }
 }

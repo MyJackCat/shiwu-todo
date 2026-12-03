@@ -2,9 +2,11 @@ const { app, BrowserWindow, ipcMain, Tray, Menu, Notification, nativeImage, scre
 const path = require('node:path');
 const fs = require('node:fs');
 
-const WEB_DIST = process.env.SHIWU_WEB_DIST || path.join(__dirname, '..', 'web', 'dist');
+const WEB_DIST =
+  process.env.SHIWU_WEB_DIST ||
+  (app.isPackaged ? path.join(process.resourcesPath, 'web') : path.join(__dirname, '..', 'web', 'dist'));
 const INDEX = path.join(WEB_DIST, 'index.html');
-const ICON = path.join(__dirname, 'assets', 'icon.png');
+const ICON = path.join(__dirname, 'assets', process.platform === 'win32' ? 'icon.ico' : 'icon.png');
 const TRAY_ICON = path.join(__dirname, 'assets', 'tray.png');
 const WIDGET_WIDTH = 348;
 const WIDGET_HEIGHT = 486;
@@ -351,14 +353,6 @@ function showNotification(payload = {}) {
   }
 }
 
-function autoStartSettings(enabled) {
-  return {
-    openAtLogin: !!enabled,
-    path: process.execPath,
-    args: app.isPackaged ? [] : [app.getAppPath()],
-  };
-}
-
 function refreshTrayMenu() {
   if (!tray) return;
   const menu = Menu.buildFromTemplate([
@@ -375,13 +369,6 @@ function refreshTrayMenu() {
       type: 'checkbox',
       checked: state.widget.onTop !== false,
       click: (item) => setWidgetOnTop(item.checked),
-    },
-    { type: 'separator' },
-    {
-      label: '开机自启',
-      type: 'checkbox',
-      checked: app.getLoginItemSettings().openAtLogin,
-      click: (item) => app.setLoginItemSettings(autoStartSettings(item.checked)),
     },
     { type: 'separator' },
     {
@@ -468,12 +455,6 @@ ipcMain.on('widget:collapsed', (_event, collapsed) => setWidgetCollapsed(collaps
 ipcMain.on('widget:on-top', (_event, flag) => setWidgetOnTop(flag));
 ipcMain.on('widget:close', () => setWidgetVisible(false));
 ipcMain.on('app:open-main', (_event, taskId, newKind) => showMain(taskId, newKind));
-ipcMain.handle('autostart:get', () => app.getLoginItemSettings().openAtLogin);
-ipcMain.handle('autostart:set', (_event, enabled) => {
-  app.setLoginItemSettings(autoStartSettings(enabled));
-  refreshTrayMenu();
-  return app.getLoginItemSettings().openAtLogin;
-});
 ipcMain.handle('app:info', () => ({ version: app.getVersion(), packaged: app.isPackaged }));
 
 const gotLock = app.requestSingleInstanceLock();

@@ -36,12 +36,15 @@
     "build": "npm run build -w web",
     "start": "npm run start -w server",
     "desktop": "npm run start -w desktop",
+    "package:win": "npm run build && npm run pack -w desktop",
+    "package:win:installer": "npm run build && npm run dist -w desktop",
     "test": "npm run test -w server",
     "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
     "icons": "node tools/make-icons.mjs"
   },
   "allowScripts": {
     "electron": true,
-    "esbuild": true
+    "esbuild": true,
+    "electron-winstaller@5.4.0": true
   }
 }
